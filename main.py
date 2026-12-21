@@ -30,7 +30,7 @@ def _reformat_df(df: pd.DataFrame):
     return
 
 
-def process_all(tags: tuple = ("main", "pro")):
+def process_all(tags: tuple):
     dfs: list[pd.DataFrame] = []
     for tag in tags:
         src_file = f"data/summary.csim.{tag}.csv"
@@ -44,16 +44,27 @@ def process_all(tags: tuple = ("main", "pro")):
     return
 
 
-def process_year(stra_type: str):
-    pass
+def process_year(stra_type: str, tags: tuple):
+    dfs: list[pd.DataFrame] = []
+    for tag in tags:
+        src_file = f"data/summary_year_{stra_type}.csim.{tag}.csv"
+        src_data = pd.read_csv(src_file)
+        src_data["score"] = src_data[["sharpe", "calmar"]].sum(axis=1)
+        src_data["tag"] = tag
+        dfs.append(src_data)
+    df = pd.concat(dfs, axis=0, ignore_index=True).sort_values(by=["year", "tag"])
+    _reformat_df(df=df)
+    print(df)
+    df.to_csv(f"data/report_year_{stra_type}.csv", index=False, float_format="%.2f")
 
 
 if __name__ == "__main__":
+    tags = ("main", "pro")
     args = parse_args()
     switch, stra_type = args.switch, args.type
     print(f"switch={switch},stra_type={stra_type}")
 
     if args.switch == "all":
-        process_all()
+        process_all(tags=tags)
     elif args.switch == "year":
-        process_year(stra_type=stra_type)
+        process_year(stra_type=stra_type, tags=tags)
