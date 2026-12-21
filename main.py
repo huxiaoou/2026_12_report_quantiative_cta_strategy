@@ -1,10 +1,11 @@
 import pandas as pd
 from argparse import ArgumentParser
+from husfort.qplot import CPlotLines
 
 
 def parse_args():
     arg_parser = ArgumentParser(description="Entry point of this program")
-    arg_parser.add_argument("switch", type=str, choices=("all", "year"))
+    arg_parser.add_argument("switch", type=str, choices=("all", "year", "plot"))
     arg_parser.add_argument(
         "-t",
         "--type",
@@ -58,6 +59,38 @@ def process_year(stra_type: str, tags: tuple):
     df.to_csv(f"data/report_year_{stra_type}.csv", index=False, float_format="%.2f")
 
 
+def plot(stra_type: str, tags: tuple):
+    data: dict[str, pd.Series] = {}
+    for tag in tags:
+        src_file = f"data/rets_ALL.csim.{tag}.csv"
+        src_data = pd.read_csv(src_file).set_index("trade_date")
+        data[tag] = src_data[stra_type]
+    df = pd.DataFrame(data)
+    df["trade_year"] = df.index.map(lambda z: z[0:4])
+    for trade_year, trade_year_ret in df.groupby(by="trade_year"):  # type: ignore
+        trade_year: str
+        trade_year_ret: pd.DataFrame
+        trade_year_nav = (trade_year_ret[list(tags)] + 1).cumprod()
+
+        artist = CPlotLines(
+            plot_data=trade_year_nav,
+            fig_name=f"{stra_type}_{trade_year}.png",
+            fig_save_dir="data",
+            fig_save_type="png",
+            line_style=["-.", "-"],
+            line_color=["#DC143C", "#4682B4"],
+        )
+        artist.plot()
+        artist.set_axis_x(xtick_spread=5, xtick_label_rotation=90, xgrid_visible=True)
+        ymax, ymin = trade_year_nav.max().max(), trade_year_nav.min().min()
+        d = ymax - ymin
+        ylim = (ymin - d * 0.05, ymax + d * 0.05)
+        artist.set_axis_y(ylim=ylim, ygrid_visible=True)
+        artist.set_legend()
+        artist.save_and_close()
+        print(f"... {stra_type} @ {trade_year} plot")
+
+
 if __name__ == "__main__":
     tags = ("main", "pro")
     args = parse_args()
@@ -68,3 +101,5 @@ if __name__ == "__main__":
         process_all(tags=tags)
     elif args.switch == "year":
         process_year(stra_type=stra_type, tags=tags)
+    elif args.switch == "plot":
+        plot(stra_type=stra_type, tags=tags)
