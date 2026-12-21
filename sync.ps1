@@ -10,3 +10,5 @@ scp sxzqhxo:/root/workspace/Data/huxo/Deploy-Beta/summary_year_close.csim.pro.cs
 scp sxzqhxo:/root/workspace/Data/huxo/Deploy-Beta/summary_year_dual.csim.main.csv .\data\
 scp sxzqhxo:/root/workspace/Data/huxo/Deploy-Beta/summary_year_dual.csim.pro.csv .\data\
 
+scp sxzqhxo:/root/workspace/Data/huxo/Deploy-Beta/rets_ALL.csim.main.csv .\data\
+scp sxzqhxo:/root/workspace/Data/huxo/Deploy-Beta/rets_ALL.csim.pro.csv .\data\
