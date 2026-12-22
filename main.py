@@ -77,8 +77,8 @@ def plot(stra_type: str, tags: tuple):
             fig_name=f"{stra_type}_{trade_year}.png",
             fig_save_dir="data",
             fig_save_type="png",
-            line_style=["-.", "-"],
-            line_color=["#DC143C", "#4682B4"],
+            line_style=["-", "-."],
+            line_color=["#4682B4", "#DC143C"],
         )
         artist.plot()
         artist.set_axis_x(xtick_spread=5, xtick_label_rotation=90, xgrid_visible=True)
