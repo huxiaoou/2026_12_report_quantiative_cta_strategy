@@ -38,7 +38,9 @@ def process_all(tags: tuple):
         src_data = pd.read_csv(src_file)
         src_data["tag"] = tag
         dfs.append(src_data)
-    df = pd.concat(dfs, axis=0, ignore_index=True).sort_values(by=["portfolios", "tag"])
+    df = pd.concat(dfs, axis=0, ignore_index=True)
+    df["portfolios"] = pd.Categorical(df["portfolios"], categories=["open", "close", "dual"], ordered=True)
+    df = df .sort_values(by=["portfolios", "tag"])
     _reformat_df(df=df)
     print(df)
     df.to_csv("data/report_all.csv", index=False, float_format="%.2f")
@@ -74,7 +76,7 @@ def plot(stra_type: str, tags: tuple):
 
         artist = CPlotLines(
             plot_data=trade_year_nav,
-            fig_name=f"{stra_type}_{trade_year}.png",
+            fig_name=f"{stra_type}_{trade_year}",
             fig_save_dir="data",
             fig_save_type="png",
             line_style=["-", "-."],
